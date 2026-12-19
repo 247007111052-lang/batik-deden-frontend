@@ -1,0 +1,12 @@
+node_modules
+dist
+.env.local
+.env.*.local
+cadangan
+# Berisi password akun uji mode dev; contoh isinya ada di .env.example.
+.env.development
+# Catatan internal dan berkas lokal, tidak ikut diunggah.
+point.md
+.claude
+desktop.ini
+*.pdf

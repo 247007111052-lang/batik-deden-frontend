@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+/*
+  Palet: Spring Meadow (meadow), Teal Waters (waters), Glacial Sky (glacier), Morning Mist (morning).
+  Nama sengaja berbeda dari warna bawaan Tailwind (teal, sky, mist) agar tidak bentrok.
+*/
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Italianno", "Brush Script MT", cursive;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-ink: #1b2b31;
+  --color-muted: #587079;
+  --color-danger: #9b2c2c;
+
+  --color-morning-50: #fcfdf6;
+  --color-morning-100: #f7f9e1;
+  --color-morning-200: #ecf0d0;
+  --color-morning-300: #dde4b8;
+
+  --color-glacier-50: #f0fafd;
+  --color-glacier-100: #dcf2f9;
+  --color-glacier-200: #c4eaf5;
+  --color-glacier-300: #a9e0f1;
+  --color-glacier-400: #7fcce4;
+  --color-glacier-500: #3d9bbd;
+
+  --color-meadow-100: #ecffe0;
+  --color-meadow-200: #dcffc4;
+  --color-meadow-300: #caffa6;
+  --color-meadow-400: #a6ec7a;
+  --color-meadow-500: #74c447;
+
+  --color-waters-500: #3d7a90;
+  --color-waters-600: #2e6073;
+  --color-waters-700: #204654;
+  --color-waters-800: #183744;
+  --color-waters-900: #102830;
+}
+
+@layer base {
+  body {
+    @apply bg-morning-50 font-sans text-ink antialiased;
+  }
+  /* Rona latar yang diam saat di-scroll. Dibuat lapisan tersendiri karena
+     background-attachment: fixed menggambar ulang seluruh halaman tiap geseran. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    transform: translateZ(0);
+    background-image:
+      radial-gradient(38rem 26rem at 100% -4%, color-mix(in srgb, var(--color-meadow-300) 30%, transparent), transparent),
+      radial-gradient(34rem 24rem at -6% 18%, color-mix(in srgb, var(--color-glacier-300) 32%, transparent), transparent);
+  }
+  h1, h2, h3 {
+    @apply font-display text-waters-800;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-waters-600);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Tombol */
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary { @apply bg-waters-700 text-morning-50 hover:bg-waters-800; }
+  .btn-accent { @apply bg-meadow-300 text-waters-800 hover:bg-meadow-400; }
+  .btn-soft { @apply bg-glacier-100 text-waters-800 hover:bg-glacier-200; }
+  .btn-ghost { @apply text-waters-800 hover:bg-glacier-100; }
+  .btn-danger { @apply bg-danger text-white hover:bg-red-900; }
+  .btn-icon { @apply min-w-11 px-0; }
+
+  /* Kartu dan efek kaca (kaca hanya dipakai di navbar dan kartu login) */
+  .card {
+    @apply rounded-3xl border border-white/70 bg-white/80 p-5 shadow-[0_10px_30px_-14px_rgb(32_70_84/0.25)];
+  }
+  .glass { @apply border border-white/60 bg-morning-50/70 backdrop-blur-md; }
+  /* Motif batik tipis yang menyatu dengan latar: paling jelas di kiri, memudar ke tengah dan kanan */
+  .batik-bg {
+    background-image: url("/batik-latar.jpg");
+    background-size: 300px 300px;
+    mix-blend-mode: multiply;
+    opacity: 0.2;
+    -webkit-mask-image: linear-gradient(to right, #000 8%, transparent 62%);
+    mask-image: linear-gradient(to right, #000 8%, transparent 62%);
+  }
+
+  /* Kartu dengan motif batik di sisi kanan yang memudar ke tengah (hanya layar >= sm) */
+  .card-batik { position: relative; isolation: isolate; overflow: hidden; }
+  .card-batik::before {
+    content: "";
+    display: none;
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 58%;
+    z-index: -1;
+    background-image: url("/motif-pita.png");
+    background-position: right center;
+    background-size: auto 190%;
+    background-repeat: repeat-x;
+    mix-blend-mode: multiply;
+    opacity: 0.45;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 72%);
+    mask-image: linear-gradient(to right, transparent, #000 72%);
+  }
+  @media (min-width: 640px) {
+    .card-batik::before { display: block; }
+  }
+
+  /* Skeleton loading dengan kilau */
+  .skeleton {
+    @apply rounded-xl;
+    background: linear-gradient(100deg, var(--color-glacier-100) 30%, #fff 50%, var(--color-glacier-100) 70%);
+    background-size: 220% 100%;
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+
+  /* Form */
+  .field-label { @apply mb-1.5 block text-sm font-medium text-waters-900; }
+  .field-hint { @apply mt-1.5 text-xs text-muted; }
+  .field-error { @apply mt-1.5 text-xs font-medium text-danger; }
+  .input {
+    @apply min-h-11 w-full rounded-xl border border-morning-300 bg-white px-3.5 text-sm text-ink placeholder:text-muted/70 focus:border-waters-600;
+  }
+  .input-error { @apply border-danger; }
+
+  /* Dialog */
+  .modal {
+    @apply m-auto w-[calc(100%-2rem)] max-w-lg overscroll-contain bg-transparent p-0 text-ink;
+  }
+  .modal::backdrop { @apply bg-waters-900/40 backdrop-blur-[2px]; }
+  .modal-panel {
+    @apply max-h-[calc(100svh-2rem)] overflow-y-auto rounded-3xl bg-morning-50 p-5 shadow-xl sm:p-6;
+  }
+
+  /* Tabel data: di layar kecil setiap baris menjadi kartu */
+  .data-table { @apply w-full border-collapse text-sm; }
+  .data-table th {
+    @apply border-b border-morning-300 bg-glacier-100 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-waters-800 lg:px-6;
+  }
+  .data-table td { @apply border-b border-morning-200 px-4 py-2 align-middle lg:px-6; }
+  .data-table tbody tr:hover { @apply bg-glacier-50; }
+  .data-table .num { @apply text-center tabular-nums; }
+  /* Di bawah 1024 px kolom selebar isinya, sisa lebar diserap kolom tanpa kelas ini; mulai 1024 px lebar dibagi dengan persentase. */
+  .data-table .fit { @apply w-[1%] whitespace-nowrap; }
+}
+
+@keyframes shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+
+@media (max-width: 767px) {
+  .data-table thead { display: none; }
+  .data-table tr { display: block; padding: 0.75rem 1rem; border-bottom: 1px solid var(--color-morning-200); }
+  .data-table td { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 0; padding: 0.25rem 0; text-align: right; }
+  .data-table td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    text-align: left;
+  }
+}
